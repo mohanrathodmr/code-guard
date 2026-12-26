@@ -1,0 +1,10 @@
+{
+  "name": "CodeGuard — Repo Security Scanner",
+  "short_name": "CodeGuard",
+  "description": "Browser-local rule-based security scanner: hardcoded secrets, eval, innerHTML, SQL concatenation, .gitignore and dependency checks. Code never leaves your device.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0b09",
+  "theme_color": "#0a0b09",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

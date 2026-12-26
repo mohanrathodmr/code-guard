@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeGuard — Catch the leak before you push</title>
+<meta name="description" content="Scan pasted code for hardcoded secrets, eval, innerHTML, SQL concatenation and more. Rule-based, runs 100% in your browser — your code never leaves your device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CodeGuard — free open-source tool">
+<meta property="og:description" content="Browser-local security scanner: hardcoded secrets, unsafe patterns and dependency risks with fix suggestions.">
+<meta property="og:url" content="https://code-guard-scorpion21.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CodeGuard — free open-source tool">
+<meta name="twitter:description" content="Browser-local security scanner: hardcoded secrets, unsafe patterns and dependency risks with fix suggestions.">
+<link rel="canonical" href="https://code-guard-scorpion21.vercel.app/">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topnav">
+  <a class="brand" href="#" data-goto="dashboard" aria-label="CodeGuard home">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 28" fill="none" stroke="#f4f2ec" stroke-width="1.8"><path d="M12 1.5 21 5v8c0 6-3.8 10.4-9 13.5C6.8 23.4 3 19 3 13V5z"/><path d="M4 14h16" stroke="#ff2b2b" stroke-width="2.2"/></svg></span>
+    <span class="brand-word">CODE<em>GUARD</em></span>
+  </a>
+  <button id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-list">Menu</button>
+  <nav id="nav-list" aria-label="Modules">
+    <button class="nav-btn active" data-view="dashboard"><span>Overview</span></button>
+    <button class="nav-btn" data-view="scanner"><span>Scanner</span></button>
+    <button class="nav-btn" data-view="sample"><span>Sample</span></button>
+    <button class="nav-btn" data-view="gitignore"><span>.gitignore</span></button>
+    <button class="nav-btn" data-view="deps"><span>Dependencies</span></button>
+    <button class="nav-btn" data-view="report"><span>Report</span></button>
+    <button class="nav-btn" data-view="rules"><span>Rules</span></button>
+    <button class="nav-btn" data-view="history"><span>History</span></button>
+  </nav>
+  <a class="nav-cta magnetic" href="https://github.com/mohanrathodmr/code-guard" target="_blank" rel="noopener">GitHub&nbsp;↗</a>
+</header>
+
+<main id="main" tabindex="-1">
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <!-- 1 OVERVIEW / LANDING -->
+  <section class="view active" id="view-dashboard" aria-labelledby="h-dash">
+    <div class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-spotlight" aria-hidden="true"></div>
+      <div class="laser" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <p class="hero-kicker reveal"><span class="live-dot"></span> Browser-local security scanner · No uploads · No account</p>
+        <h1 id="h-dash" class="hero-title">
+          <span class="line reveal">Catch the</span>
+          <span class="line reveal d1"><span class="red">leak</span> before</span>
+          <span class="line reveal d2">you push.</span>
+        </h1>
+        <p class="threat-line reveal d2" aria-hidden="true"><span class="scan-label">Now scanning for</span> <span id="threat-rotator">hardcoded secrets</span></p>
+        <p class="hero-sub reveal d2">Hardcoded keys, <code>eval()</code>, SQL concatenation, unknown-format secrets — found by readable rules, entirely inside this tab. Your code never leaves your device.</p>
+        <div class="hero-ctas reveal d3">
+          <button class="primary big magnetic" data-goto="scanner">Run a scan <span aria-hidden="true">→</span></button>
+          <button class="ghost big magnetic" id="hero-sample">Try the labelled sample</button>
+        </div>
+        <div class="hud border-beam reveal d3" aria-label="Example finding, labelled sample data">
+          <div class="hud-head"><span>SCAN&nbsp;//&nbsp;SAMPLE</span><span class="hud-tag">FAKE SECRET — DEMO</span></div>
+          <div class="hud-body">
+            <p><span class="ln">04</span> <span class="dim">const</span> awsKey = <span class="red">"AKIA••••••••••••••••"</span>;</p>
+            <p><span class="ln">09</span> query = <span class="dim">"SELECT * FROM users WHERE id="</span> + id;</p>
+            <p class="hud-verdict"><span class="sev critical">critical</span> Hardcoded AWS access key <span class="dim">· config.js line 4 · redacted</span></p>
+          </div>
+          <div class="hud-scan" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="hero-scroll" aria-hidden="true">Scroll<span></span></p>
+    </div>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">
+      <span>Hardcoded secrets</span><i></i><span>eval()</span><i></i><span>SQL concatenation</span><i></i><span>innerHTML XSS</span><i></i><span>Private keys</span><i></i><span>Entropy analysis</span><i></i><span>Weak hashing</span><i></i><span>Dependency risk</span><i></i>
+      <span>Hardcoded secrets</span><i></i><span>eval()</span><i></i><span>SQL concatenation</span><i></i><span>innerHTML XSS</span><i></i><span>Private keys</span><i></i><span>Entropy analysis</span><i></i><span>Weak hashing</span><i></i><span>Dependency risk</span><i></i>
+    </div></div>
+
+    <section class="band numbers" aria-label="CodeGuard in numbers">
+      <div class="num reveal"><b data-count="15">15</b><span>Readable rules,<br>each a plain regex</span></div>
+      <div class="num reveal d1"><b data-count="8">8</b><span>Modules in one<br>static page</span></div>
+      <div class="num reveal d2"><b data-count="18">18</b><span>Automated tests<br>on the scanner core</span></div>
+      <div class="num reveal d3"><b class="red" data-count="0">0</b><span>Bytes uploaded.<br>Ever. By design.</span></div>
+    </section>
+
+
+    <section class="band bento-band" aria-labelledby="h-bento">
+      <p class="eyebrow reveal">Inside the guard</p>
+      <h2 class="band-title reveal" id="h-bento">Built like a tool,<br><span class="dim-title">not a black box.</span></h2>
+      <div class="bento" data-stagger>
+        <article class="bento-card bento-peep" data-stagger-item>
+          <div>
+            <p class="bento-tag">Human in the loop</p>
+            <h3>A second pair of eyes, before every push.</h3>
+            <p>CodeGuard does not phone home, score you, or hide behind AI. It shows the rule, the exact line, why it matters and the fix — then you decide. That honesty is the product.</p>
+            <p class="peep-credit">Illustration: <a href="https://www.openpeeps.com/" target="_blank" rel="noopener">Open Peeps</a> by Pablo Stanley, CC0 1.0 (via DiceBear), recoloured to CodeGuard red.</p>
+          </div>
+          <figure class="peep-frame" style="margin:0">
+            <img src="assets/illustrations/open-peep.svg" alt="Hand-drawn Open Peeps character with glasses and a red top, calmly standing guard" width="704" height="704" loading="lazy" decoding="async">
+          </figure>
+        </article>
+
+        <article class="bento-card bento-wide" data-stagger-item>
+          <p class="bento-tag">Entropy analysis</p>
+          <h3>Secrets with no known format still look random.</h3>
+          <p>Shannon entropy scores every long string. Human text stays low; a leaked token lights up — and the score is printed on the finding.</p>
+          <div class="entropy-rows" aria-hidden="true">
+            <div class="entropy-row"><span>hello-world</span><span class="entropy-bar"><i data-w="28"></i></span><span>2.1 bits</span></div>
+            <div class="entropy-row"><span>myPassword123</span><span class="entropy-bar"><i class="warm" data-w="58"></i></span><span>3.9 bits</span></div>
+            <div class="entropy-row"><span>kX9$mQ2!vR7#zL</span><span class="entropy-bar"><i class="hot" data-w="94"></i></span><span>5.6 bits</span></div>
+          </div>
+        </article>
+
+        <article class="bento-card" data-stagger-item>
+          <p class="bento-tag">Redaction first</p>
+          <h3>Reports you can actually share.</h3>
+          <p>Secret values are masked before findings are saved or exported. History keeps metadata, never your source.</p>
+          <div class="bento-code" aria-hidden="true">AKIA<span class="red">••••••••••••••••</span><br>ghp_<span class="red">••••••••••••••••</span></div>
+        </article>
+
+        <article class="bento-card" data-stagger-item>
+          <p class="bento-tag">Same rules, in CI</p>
+          <h3>Browser tab today, pipeline tomorrow.</h3>
+          <p>The Python CLI runs the same 15 rules with no pip installs — 13 CLI tests beside the 18 scanner tests.</p>
+          <div class="bento-code" aria-hidden="true">$ codeguard . \<br>&nbsp;&nbsp;--fail-on critical<br><span class="ok">exit 0</span> <span class="dim">· clean at threshold</span></div>
+        </article>
+
+        <article class="bento-card bento-wide bento-cta border-beam" data-stagger-item>
+          <p class="bento-tag">10-second proof</p>
+          <h3>Do not trust the landing page. Run the labelled sample.</h3>
+          <button class="primary magnetic" data-goto="sample">Load the fake-secret sample <span aria-hidden="true">→</span></button>
+        </article>
+      </div>
+    </section>
+
+    <section class="band showcase">
+      <p class="eyebrow reveal">What it catches</p>
+      <h2 class="band-title reveal">Three ways code<br>betrays you.</h2>
+
+      <article class="show-row reveal">
+        <div class="show-copy">
+          <p class="show-index">01 — Secrets</p>
+          <h3>Keys hiding<br>in plain sight.</h3>
+          <p>AWS-style keys, GitHub tokens, OpenAI-style keys, private-key blocks and generic password assignments — plus Shannon-entropy analysis for secret formats nobody has a regex for yet. Findings are redacted before anything is saved.</p>
+          <button class="text-link" data-goto="rules">Read every rule →</button>
+        </div>
+        <div class="show-visual hud-static" aria-hidden="true">
+          <p><span class="ln">01</span> <span class="dim">// config.js</span></p>
+          <p><span class="ln">02</span> token = <span class="red">"ghp_••••••••••••••••"</span></p>
+          <p><span class="ln">03</span> password = <span class="red">"••••••••"</span></p>
+          <p class="hud-verdict"><span class="sev critical">critical</span> 2 secrets · redacted</p>
+        </div>
+      </article>
+
+      <article class="show-row flip reveal">
+        <div class="show-copy">
+          <p class="show-index">02 — Dangerous patterns</p>
+          <h3>The lines that<br>open the door.</h3>
+          <p><code>eval()</code>, <code>innerHTML</code>, <code>document.write</code>, SQL and shell string concatenation, unsafe deserialization, MD5/SHA1, plain <code>http://</code> — each finding names the line, explains why it matters, and suggests the fix.</p>
+          <button class="text-link" data-goto="scanner">Scan your code →</button>
+        </div>
+        <div class="show-visual hud-static" aria-hidden="true">
+          <p><span class="ln">17</span> el.<span class="red">innerHTML</span> = userInput;</p>
+          <p><span class="ln">23</span> <span class="red">eval</span>(req.body.code);</p>
+          <p><span class="ln">31</span> db.query(<span class="dim">"… id="</span> + id);</p>
+          <p class="hud-verdict"><span class="sev high">high</span> 3 patterns · fixes attached</p>
+        </div>
+      </article>
+
+      <article class="show-row reveal">
+        <div class="show-copy">
+          <p class="show-index">03 — Repo hygiene</p>
+          <h3>Before <code>git add</code><br>does the damage.</h3>
+          <p>A .gitignore checker that lists the protective entries you are missing and writes the improved file for you, and a package.json review that flags wildcards, <code>latest</code> tags and git/http dependency sources. Honest scope: version patterns only, no CVE database.</p>
+          <button class="text-link" data-goto="gitignore">Check your .gitignore →</button>
+        </div>
+        <div class="show-visual hud-static" aria-hidden="true">
+          <p><span class="ok">[OK]</span> node_modules/</p>
+          <p><span class="red">[MISSING]</span> .env</p>
+          <p><span class="red">[MISSING]</span> *.pem</p>
+          <p class="hud-verdict"><span class="sev medium">medium</span> 2 entries to add</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="band method">
+      <p class="eyebrow reveal">Method</p>
+      <h2 class="band-title reveal">Paste. Scan. Fix.<br><span class="dim-title">Nothing leaves the tab.</span></h2>
+      <ol class="steps">
+        <li class="reveal"><b>01</b><h3>Paste</h3><p>Drop in one file or many. Add your .gitignore and package.json while you are here.</p></li>
+        <li class="reveal d1"><b>02</b><h3>Scan</h3><p>15 toggleable rules and entropy analysis run locally. Watch the laser sweep the code.</p></li>
+        <li class="reveal d2"><b>03</b><h3>Fix &amp; export</h3><p>Every finding carries a fix. Export the report as Markdown or JSON, secrets redacted.</p></li>
+      </ol>
+      <p class="method-note reveal">False positives happen with any pattern scanner. Every finding shows the rule, the line and the fix so you can judge it yourself. CodeGuard is not a substitute for a full security audit.</p>
+    </section>
+
+    <section class="band dash">
+      <header class="view-head"><div><p class="eyebrow">Your scans, this device only</p><h2 class="band-title small">Overview</h2>
+      <p class="lede">Leaked keys and dangerous patterns, caught before you push. Readable rules you can toggle, no server, no account, nothing uploaded.</p></div>
+      <button class="primary magnetic" data-goto="scanner">Open the scanner</button></header>
+      <div class="stat-grid" id="dash-stats"></div>
+      <div class="grid2">
+        <article class="card"><h2>Findings by severity (all scans)</h2>
+          <canvas id="dash-chart" height="220" role="img" aria-label="Bar chart of findings by severity"></canvas>
+          <p class="empty" id="dash-chart-empty">No scans yet. Run the scanner — or load the labelled sample — and severity counts will appear here.</p></article>
+        <article class="card"><h2>Recent scans</h2><div id="dash-recent"></div></article>
+      </div>
+      <article class="card"><h2>What CodeGuard checks</h2>
+        <ul class="check-list">
+          <li>Hardcoded secrets: AWS-style keys, GitHub tokens, OpenAI-style keys, private keys, generic password/secret assignments</li>
+          <li>Dangerous code: <code>eval()</code>, <code>innerHTML</code>, <code>document.write</code>, SQL string concatenation, shell command concatenation</li>
+          <li>Unsafe deserialization, weak hashing (MD5/SHA1), plain <code>http://</code> URLs</li>
+          <li>Unknown-format secrets via Shannon-entropy analysis (random-looking strings, entropy value shown)</li>
+          <li>Plus a .gitignore checker and a package.json dependency risk review</li>
+        </ul>
+        <p class="help">Privacy: scanning is rule-based pattern matching that runs only in this browser tab. Your code is never uploaded, and scan history stores findings metadata — not your source code.</p>
+      </article>
+    </section>
+  </section>
+
+  <!-- 2 SCANNER -->
+  <section class="view page" id="view-scanner" aria-labelledby="h-scanner">
+    <header class="view-head"><div><p class="eyebrow">02 — Paste code, run scan, read findings</p><h1 id="h-scanner">Code<br>Scanner<span class="red">.</span></h1></div></header>
+    <p class="warn"><strong>Your code never leaves this browser.</strong> Scanning happens locally with the rules in the Rules Library. Secret values in findings are redacted before anything is saved to history.</p>
+    <div id="file-blocks"></div>
+    <div class="actions">
+      <button class="ghost magnetic" id="add-file">+ Add another file</button>
+      <button class="primary big magnetic" id="scan-btn">Run scan →</button>
+      <button class="ghost magnetic" id="clear-code">Clear code</button>
+    </div>
+    <div id="scan-results"></div>
+  </section>
+
+  <!-- 3 SAMPLE -->
+  <section class="view page" id="view-sample" aria-labelledby="h-sample">
+    <header class="view-head"><div><p class="eyebrow">03 — Labelled fake secrets, safe to test</p><h1 id="h-sample">Sample<br>Vulnerable Code<span class="red">.</span></h1></div></header>
+    <p class="warn"><strong>Labelled sample:</strong> every secret below is fake and made up for testing. Never put real keys in a sample, a screenshot, or a public repo.</p>
+    <article class="card">
+      <h2>Try the scanner in 10 seconds</h2>
+      <p>Loads two sample files (<code>config.js</code> and <code>server.py</code>) containing fake AWS/GitHub/OpenAI-style keys, a hardcoded password, <code>eval</code>, <code>innerHTML</code>, SQL concatenation, unsafe deserialization and an <code>http://</code> URL.</p>
+      <div class="actions"><button class="primary big magnetic" id="load-sample">Load sample &amp; scan →</button></div>
+      <h3>Preview (fake secrets)</h3>
+      <pre id="sample-preview" class="code-preview" tabindex="0"></pre>
+    </article>
+  </section>
+
+  <!-- 4 GITIGNORE -->
+  <section class="view page" id="view-gitignore" aria-labelledby="h-gitignore">
+    <header class="view-head"><div><p class="eyebrow">04 — Before you run git add</p><h1 id="h-gitignore">.gitignore<br>Checker<span class="red">.</span></h1></div></header>
+    <div class="grid2">
+      <article class="card">
+        <label for="gitignore-input"><strong>Paste your .gitignore</strong></label>
+        <textarea id="gitignore-input" rows="14" placeholder="node_modules/&#10;.env&#10;*.log"></textarea>
+        <div class="actions"><button class="primary magnetic" id="gitignore-check">Check .gitignore</button>
+        <button class="ghost magnetic" id="gitignore-sample">Load weak sample (demo)</button></div>
+      </article>
+      <article class="card" id="gitignore-out">
+        <h2>Result</h2><p class="empty">Paste your .gitignore and press Check. Missing protective entries and an improved version you can copy will appear here.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 5 DEPENDENCIES -->
+  <section class="view page" id="view-deps" aria-labelledby="h-deps">
+    <header class="view-head"><div><p class="eyebrow">05 — package.json, version patterns only</p><h1 id="h-deps">Dependency<br>Risk<span class="red">.</span></h1></div></header>
+    <p class="warn"><strong>Honest scope:</strong> this checks version patterns in your <code>package.json</code> (wildcards, <code>latest</code>, git/http sources, pre-1.0 versions). It does <strong>not</strong> check CVE databases and cannot tell you if a package is vulnerable — use <code>npm audit</code> for that.</p>
+    <div class="grid2">
+      <article class="card">
+        <label for="deps-input"><strong>Paste package.json</strong></label>
+        <textarea id="deps-input" rows="14" placeholder='{ "dependencies": { "express": "^4.18.0" } }'></textarea>
+        <div class="actions"><button class="primary magnetic" id="deps-check">Analyse dependencies</button>
+        <button class="ghost magnetic" id="deps-sample">Load sample package.json (demo)</button></div>
+      </article>
+      <article class="card" id="deps-out"><h2>Result</h2><p class="empty">Your dependencies and risk flags will appear here.</p></article>
+    </div>
+  </section>
+
+  <!-- 6 REPORT -->
+  <section class="view page" id="view-report" aria-labelledby="h-report">
+    <header class="view-head"><div><p class="eyebrow">06 — Exportable findings</p><h1 id="h-report">Findings<br>Report<span class="red">.</span></h1></div>
+    <div class="actions"><button class="ghost magnetic" id="export-md">Export Markdown</button>
+    <button class="ghost magnetic" id="export-json">Export JSON</button>
+    <button class="ghost magnetic" id="print-report">Print</button></div></header>
+    <div class="filters">
+      <label>Search findings <input id="report-search" type="search" placeholder="file, rule, keyword…" aria-label="Search findings"></label>
+      <label>Severity filter <select id="report-filter"><option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select></label>
+    </div>
+    <div id="report-body"></div>
+  </section>
+
+  <!-- 7 RULES -->
+  <section class="view page" id="view-rules" aria-labelledby="h-rules">
+    <header class="view-head"><div><p class="eyebrow">07 — Every rule is a readable regex</p><h1 id="h-rules">Rules<br>Library<span class="red">.</span></h1></div></header>
+    <p class="lede">Every rule is a readable regular expression. Turn rules off if they are noisy for your codebase, or add your own custom pattern.</p>
+    <div class="filters"><label>Search rules <input id="rules-search" type="search" placeholder="e.g. secret, eval, sql…" aria-label="Search rules"></label></div>
+    <div id="rules-list"></div>
+    <article class="card"><h2>Add a custom rule</h2>
+      <form id="custom-rule-form" class="form-grid">
+        <label>Rule name *<input name="name" required maxlength="60" placeholder="e.g. Internal token format"></label>
+        <label>Regex pattern *<input name="pattern" required maxlength="300" placeholder="INT-[0-9]{8}"></label>
+        <label>Severity <select name="severity"><option>critical</option><option selected>high</option><option>medium</option><option>low</option></select></label>
+        <label>Fix suggestion<input name="fix" maxlength="160" placeholder="Move it to an environment variable"></label>
+        <button class="primary magnetic" type="submit">Add rule</button>
+      </form>
+      <p class="help">Custom rules are saved in your browser only. Invalid regex is rejected with a message.</p>
+    </article>
+  </section>
+
+  <!-- 8 HISTORY / SETTINGS -->
+  <section class="view page" id="view-history" aria-labelledby="h-history">
+    <header class="view-head"><div><p class="eyebrow">08 — Stored on this device only</p><h1 id="h-history">History &amp;<br>Settings<span class="red">.</span></h1></div></header>
+    <div class="grid2">
+      <article class="card"><h2>Scan history</h2>
+        <p class="help">Stores date, file names, severity counts and redacted findings — never your source code.</p>
+        <div id="history-list"></div>
+        <div class="actions"><button class="ghost danger magnetic" id="history-clear">Clear history</button></div>
+      </article>
+      <article class="card"><h2>Settings &amp; backup</h2>
+        <label class="check-row"><input type="checkbox" id="set-redact" checked> <span>Redact secret values in findings <small>Strongly recommended. Keeps reports safe to share.</small></span></label>
+        <div class="actions">
+          <button class="ghost magnetic" id="export-btn">Export settings + history JSON</button>
+          <label class="file-btn" for="import-file">Import JSON</label>
+          <input id="import-file" type="file" accept=".json,application/json" class="visually-hidden">
+        </div>
+        <h3>Danger zone</h3>
+        <button class="ghost danger magnetic" id="wipe-btn">Delete all CodeGuard data from this browser</button>
+      </article>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <p class="foot-big">CODE<em>GUARD</em></p>
+    <p>Built by <a href="https://github.com/mohanrathodmr" rel="noopener">Mohan Rathod</a> · MIT licensed · Rule-based scanner — not a substitute for a full security audit.</p>
+    <p style="margin-top:.8rem;font-size:.85rem">Credits: illustration <a href="https://www.openpeeps.com/" target="_blank" rel="noopener">Open Peeps</a> by Pablo Stanley (CC0 1.0, via DiceBear, recoloured) · motion <a href="https://animejs.com/" target="_blank" rel="noopener">Anime.js</a> (MIT, CDN, with a no-library fallback) · hero photo Unsplash. Spotlight / bento / border-beam patterns are original implementations inspired by Aceternity UI, Magic UI and React Bits — no component code copied. See <code>DESIGN.md</code>.</p>
+  </footer>
+</main>
+
+<footer class="adoption-bar">
+  <span><strong>CodeGuard</strong> &nbsp;Free &amp; open source (MIT). No analytics, no tracking; your data stays in your browser.</span>
+  <span class="adoption-links">
+    <a href="https://github.com/mohanrathodmr/code-guard" target="_blank" rel="noopener">Star on GitHub</a>
+    <a href="https://github.com/mohanrathodmr/code-guard/issues" target="_blank" rel="noopener">Feedback / Report bug</a>
+    <a href="https://twitter.com/intent/tweet?text=CodeGuard — free open-source tool. Try it: https://code-guard-scorpion21.vercel.app/" target="_blank" rel="noopener">Share on X</a>
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://code-guard-scorpion21.vercel.app/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://wa.me/?text=CodeGuard — free open-source tool. Try it: https://code-guard-scorpion21.vercel.app/" target="_blank" rel="noopener">WhatsApp</a>
+    <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent='Link copied'">Copy link</button>
+  </span>
+</footer>
+
+<script src="assets/js/rules.js"></script>
+<script src="assets/js/scanner.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="assets/js/motion.js"></script>
+<script>
+(function(){
+  var hs=document.getElementById('hero-sample');
+  if(hs)hs.addEventListener('click',function(){document.getElementById('load-sample').click();});
+  /* scroll reveal */
+  var io=('IntersectionObserver'in window)?new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.12}):null;
+  var pending=[];
+  document.querySelectorAll('.reveal').forEach(function(el){
+    if(el.closest('.hero')){requestAnimationFrame(function(){el.classList.add('in');});}
+    else{pending.push(el);if(io)io.observe(el);}
+  });
+  function revealCheck(){
+    pending=pending.filter(function(el){
+      if(el.classList.contains('in'))return false;
+      if(el.getBoundingClientRect().top<window.innerHeight*.92){el.classList.add('in');return false;}
+      return true;
+    });
+  }
+  window.addEventListener('scroll',revealCheck,{passive:true});
+  window.addEventListener('resize',revealCheck);
+  revealCheck();setTimeout(revealCheck,400);
+  /* hero parallax + nav shade */
+  var bg=document.querySelector('.hero-bg'),nav=document.querySelector('.topnav'),tick=false;
+  function onScroll(){
+    var y=window.scrollY||0;
+    if(bg&&y<window.innerHeight)bg.style.transform='translateY('+(y*.28)+'px) scale(1.08)';
+    if(nav)nav.classList.toggle('scrolled',y>24);
+    tick=false;
+  }
+  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(onScroll);}},{passive:true});
+  onScroll();
+  /* magnetic buttons (fine pointers only) */
+  if(window.matchMedia&&matchMedia('(pointer:fine)').matches){
+    document.querySelectorAll('.magnetic').forEach(function(el){
+      el.addEventListener('pointermove',function(e){
+        var r=el.getBoundingClientRect();
+        el.style.transform='translate('+((e.clientX-r.left-r.width/2)*.18)+'px,'+((e.clientY-r.top-r.height/2)*.28)+'px)';
+      });
+      el.addEventListener('pointerleave',function(){el.style.transform='';});
+    });
+  }
+})();
+</script>
+</body>
+</html>
